@@ -599,12 +599,12 @@ const DUR_LBL={30:"شهر",90:"3 أشهر",180:"6 أشهر",365:"سنة"};
 /* ================= STATE ================= */
 const KEY="formadz_v1";
 function defState(){return {access:null,trialUsed:false,usedCodes:[],profile:null,cal:null,plan:null,
-doneWorkouts:{},weights:[],measures:null,water:{date:"",cups:0},prices:{"30":100,"90":300,"180":600,"365":1200},
+doneWorkouts:{},weights:[],measures:null,water:{date:"",cups:0},prices:{"30":1000,"90":3000,"180":6000,"365":12000},
 genCodes:{},ownerAuthed:false,sheetShown:false};}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defState();}catch(e){S=defState();}
 if(!S.prices)S=Object.assign(defState(),S);
-if(S.prices&&"0"in S.prices)S.prices={"30":100,"90":300,"180":600,"365":1200};
+if(!S.pricesV2){S.prices={"30":1000,"90":3000,"180":6000,"365":12000};S.pricesV2=true;}
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function hasAccess(){if(!S.access)return false;if(S.access.until===0)return true;return S.access.until>Date.now();}
 function accessLabel(){if(!S.access)return "غير مفعّل";if(S.access.until===0)return "مفعّل — اشتراك دائم ✅";

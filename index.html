@@ -270,6 +270,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <button class="gcard" data-go="calories"><span class="ic">🧮</span><b>سعراتي ووجباتي</b><small>حساب سهل ومفهوم + وجبات اليوم</small></button>
     <button class="gcard" data-go="progress"><span class="ic">📈</span><b>تقدّمي</b><small>وزنك ومقاساتك وتطوّرك</small></button>
     <button class="gcard" data-go="settings"><span class="ic">⚙️</span><b>الإعدادات</b><small>بياناتك وتثبيت التطبيق ومشاركته</small></button>
+    <button class="gcard" data-go="subs"><span class="ic">💳</span><b>الاشتراكات</b><small id="subsSmall">خطط الاشتراك وتفعيل كودك</small></button>
   </div>
   <button class="btn ghost" id="shareBtnHome" style="margin-top:12px">🔗 شارك التطبيق مع صديق</button>
 </section>
@@ -400,6 +401,28 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <h3>🗑️ إعادة البدء</h3>
     <p>مسح كل بياناتك من هذا الجهاز والبدء من الصفر.</p>
     <button class="btn ghost" id="resetBtn" style="margin-top:10px;color:#FCA5A5">مسح كل بياناتي</button>
+  </div>
+</section>
+
+<!-- ============ SUBSCRIPTIONS (customer) ============ -->
+<section class="view" id="v-subs">
+  <h2 class="ptitle">الاشتراكات 💳</h2>
+  <p class="pdesc">جرّب مجانًا 3 أيام بكل المزايا، ثم اختر خطتك وفعّلها بكود يعطيه لك فريق فورما DZ بعد الدفع. بلا بطاقة بنكية وبلا تعقيد.</p>
+  <div class="card" id="subsStatus"></div>
+  <div id="subsPlans"></div>
+  <div class="card" id="subsTrialCard">
+    <h3>🎁 تجربتك المجانية — 3 أيام</h3>
+    <p>إن لم تجرّب التطبيق بعد، فعّل تجربتك المجانية الآن واستمتع بكل شيء: الخطة، الوصفات، والمتابعة.</p>
+    <button class="btn orange" id="trialBtn2" style="margin-top:10px">ابدأ التجربة المجانية — 3 أيام</button>
+  </div>
+  <div class="card">
+    <h3>🔑 عندك كود تفعيل؟</h3>
+    <p>اكتب الكود الذي وصلك بعد الدفع وسيُفعَّل اشتراكك فورًا. التجديد يُراكم على مدّتك المتبقية، فلا تخسر أي يوم.</p>
+    <div class="field" style="margin-top:10px"><input id="codeInput3" type="text" placeholder="مثال: DZ-XXXX-XXXX" autocomplete="off"></div>
+    <div class="err" id="redeemErr3"></div>
+    <div class="okbox" id="redeemOk3">تم التفعيل بنجاح ✅ بالتوفيق يا بطل!</div>
+    <button class="btn" id="redeemBtn3">تفعيل الكود</button>
+    <p class="mini" style="margin-top:10px">للحصول على كودك: راسلنا عبر صفحة البيع الخاصة بنا، ادفع بالطريقة التي تناسبك، وسيرسل لك فريقنا كودك الخاص فورًا.</p>
   </div>
 </section>
 
@@ -717,6 +740,7 @@ function render(id){
   else if(id==="calories")renderCalories();
   else if(id==="progress")renderProgress();
   else if(id==="settings")renderSettings();
+  else if(id==="subs")renderSubs();
   else if(id==="owner")renderOwner();
   else if(id==="login")renderLogin();
  }catch(e){console.error(e);}
@@ -743,6 +767,7 @@ function renderHome(){
  const wd=weekDoneCount();const pct=Math.min(100,Math.round(wd/p.days*100));
  $("#coachBar").style.width=pct+"%";
  $("#coachBarLbl").textContent=`أنجزت ${wd} من ${p.days} حصص في آخر 7 أيام`;
+ const ss=$("#subsSmall");if(ss)ss.textContent=hasAccess()?accessLabel():"فعّل اشتراكك أو جرّب مجانًا 3 أيام";
  $("#todaySmall").textContent=done?"أنهيت تمرين اليوم ✅":(tp&&!tp.rest?tp.label:"اليوم راحة — شاهد خطتك");
  if(!S.sheetShown&&!isStandalone()){S.sheetShown=true;save();setTimeout(()=>$("#installModal").classList.add("on"),1200);}}
 
@@ -896,6 +921,29 @@ $("#wSave").addEventListener("click",()=>{
 $("#mSave").addEventListener("click",()=>{
  S.measures={chest:+$("#mChest").value||0,arm:+$("#mArm").value||0,waist:+$("#mWaist").value||0,leg:+$("#mLeg").value||0};
  save();const o=$("#mOk");o.style.display="block";setTimeout(()=>o.style.display="none",2500);});
+
+/* ================= SUBSCRIPTIONS ================= */
+function renderSubs(){
+ $("#subsStatus").innerHTML=`<h3>📌 حالة اشتراكك</h3><div class="kv"><span>الحالة</span><b>${esc(accessLabel())}</b></div>
+ <p style="margin-top:6px">${hasAccess()?"اشتراكك يعمل، ومدربك معك كل يوم. جدّد قبل الانتهاء حتى لا تتوقف خطتك.":"فعّل كودًا أو ابدأ تجربتك المجانية للمتابعة مع مدربك."}</p>`;
+ const plans=[[30,"شهر كامل"],[90,"3 أشهر"],[365,"سنة كاملة"],[0,"اشتراك دائم"]];
+ $("#subsPlans").innerHTML=plans.map(pl=>{const d=pl[0];const price=S.prices[String(d)];
+  const per=d>0?Math.round(price/(d/30)):"";
+  return `<div class="card" ${d===90?'style="border-color:var(--green)"':""}><div class="kv" style="border:none;padding:0">
+   <span style="color:var(--text);font-size:16px"><b>${pl[1]}</b> ${d===90?'<span class="tag">الأكثر مبيعًا</span>':""}${d===0?'<span class="tag org">بلا تجديد أبدًا</span>':""}<br>
+   <small class="mini">${d>0?"يعادل حوالي "+per+" دج في الشهر":"دفعة واحدة… ومدربك معك للأبد"}</small></span>
+   <b style="font-size:20px;color:var(--green)">${price} دج</b></div></div>`;}).join("");
+ $("#subsTrialCard").style.display=S.trialUsed?"none":"block";
+ const ss=$("#subsSmall");if(ss)ss.textContent=hasAccess()?accessLabel():"فعّل اشتراكك أو جرّب مجانًا 3 أيام";}
+$("#redeemBtn3").addEventListener("click",()=>{
+ const r=tryRedeem($("#codeInput3").value);
+ if(r.owner){go("owner");return;}
+ const e=$("#redeemErr3"),o=$("#redeemOk3");
+ if(!r.ok){e.textContent=r.msg;e.style.display="block";o.style.display="none";return;}
+ e.style.display="none";o.style.display="block";renderSubs();});
+$("#trialBtn2").addEventListener("click",()=>{
+ if(S.trialUsed)return;
+ S.trialUsed=true;S.access={type:"trial",until:Date.now()+3*86400000};save();renderSubs();});
 
 /* ================= SETTINGS ================= */
 function renderSettings(){

@@ -1133,7 +1133,7 @@ $("#installNow").addEventListener("click",()=>{$("#installModal").classList.remo
 $("#installLater").addEventListener("click",()=>$("#installModal").classList.remove("on"));
 
 /* ================= INIT ================= */
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+if("serviceWorker" in navigator&&navigator.userAgent.indexOf("FormaDZApp")===-1){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 updateInstallUI();
 (async()=>{
  if(recoveryMode&&sbSession){

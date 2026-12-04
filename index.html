@@ -623,7 +623,7 @@ $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 
 /* ================= SERVER AUTH (Supabase) ================= */
 const SB_URL="https://levgwmdftvpckcqpewgl.supabase.co";
-const SB_KEY="[REDACTED_JWT]";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxldmd3bWRmdHZwY2tjcXBld2dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjYzODcsImV4cCI6MjExMTY0MjM4N30.1EHvYaprZtDj5OQZ5IQPfZ_4ngI95HMttJdGzlCMBrk";
 const OWNER_EMAIL="adnanemohamed121991@gmail.com";
 let sbSession=null;
 try{sbSession=JSON.parse(localStorage.getItem("formadz_session")||"null");}catch(e){sbSession=null;}

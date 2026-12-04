@@ -624,7 +624,7 @@ $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 /* ================= SERVER AUTH (Supabase) ================= */
 const SB_URL="https://levgwmdftvpckcqpewgl.supabase.co";
 const SB_KEY="[REDACTED_JWT]";
-const OWNER_EMAIL="adnanea207@gmail.com";
+const OWNER_EMAIL="adnanemohamed121991@gmail.com";
 let sbSession=null;
 try{sbSession=JSON.parse(localStorage.getItem("formadz_session")||"null");}catch(e){sbSession=null;}
 function setSession(x){sbSession=x;if(x)localStorage.setItem("formadz_session",JSON.stringify(x));else localStorage.removeItem("formadz_session");}

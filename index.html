@@ -436,7 +436,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
 <!-- ============ OWNER (hidden) ============ -->
 <section class="view" id="v-owner">
   <h2 class="ptitle">لوحة المالك 👑</h2>
-  <p class="pdesc">هذه اللوحة لا تظهر للزبائن أبدًا. تظهر لك وحدك عند الدخول بكود المالك أو بالضغط 5 مرات على الشعار.</p>
+  <p class="pdesc">هذه اللوحة لا تظهر للزبائن أبدًا. تظهر لك وحدك عند إدخال كود المالك (6 أرقام) في أي خانة كود تفعيل وأنت داخل بحساب المالك.</p>
   <div class="card">
     <h3>🎟️ توليد كود تفعيل (من الخادم — يعمل عند أي زبون)</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -593,7 +593,7 @@ const BUILTIN_CODES={
 "DZ-Q9M4-T7KP":90,"DZ-N6R2-X8TD":90,"DZ-K3W9-P5QM":90,"DZ-D7TN-4R2K":90,"DZ-X8KP-6W3M":90,"DZ-M9T5-Q2RN":90,
 "DZ-V4K8-N6PX":365,"DZ-G7QM-3T9R":365,"DZ-J2PX-8K5W":365,"DZ-S6TN-4M7Q":365,
 "DZ-KRQR-ZS4N":180,"DZ-ZSWA-A5MR":180,"DZ-CVD8-8DC6":180,"DZ-T9NH-7QMB":180};
-const OWNER_CODE="ADMIN-9999";
+const OWNER_CODE="121212";
 const DUR_LBL={30:"شهر",90:"3 أشهر",180:"6 أشهر",365:"سنة"};
 
 /* ================= STATE ================= */
@@ -1094,14 +1094,6 @@ function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.tex
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{prompt("انسخ الكود:",t);});
  else prompt("انسخ الكود:",t);}
 
-/* logo 5 taps -> owner */
-let logoTaps=[];
-$("#logoImg").addEventListener("click",()=>{
- const now=Date.now();logoTaps=logoTaps.filter(t=>now-t<2500);logoTaps.push(now);
- if(logoTaps.length>=5){logoTaps=[];
-  if(isOwner()){S.ownerAuthed=true;save();go("owner");}
-  else if(sbSession){go("settings");const e=$("#redeemErr2");e.textContent="لوحة المالك تفتح من حساب المالك فقط ("+OWNER_EMAIL+").";e.style.display="block";}
-  else{show("login");const e=$("#authErr");e.textContent="سجّل الدخول بحساب المالك أولًا لفتح اللوحة.";e.style.display="block";}}});
 
 /* ================= SHARE ================= */
 async function shareApp(){

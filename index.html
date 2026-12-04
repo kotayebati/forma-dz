@@ -178,7 +178,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <div>🧮 حساب سعراتك بكلمات بسيطة ومفهومة</div>
     <div>📈 متابعة وزنك وتقدّمك يومًا بعد يوم</div>
   </div>
-  <div class="card">
+  <div class="card" id="authCard">
     <h3 id="authTitle">دخول بحسابك</h3>
     <div class="field"><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="example@mail.com" autocomplete="email"></div>
     <div class="field"><label>كلمة السر</label><input id="authPass" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password"></div>
@@ -186,8 +186,17 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <div class="okbox" id="authOk"></div>
     <button class="btn" id="authMainBtn">دخول</button>
     <button class="btn ghost" id="authSwitchBtn" style="margin-top:9px">ليس عندي حساب — إنشاء حساب جديد</button>
+    <button class="btn ghost" id="forgotBtn" style="margin-top:9px">نسيت كلمة السر؟</button>
     <p class="mini" style="margin-top:9px">بإنشاء حساب جديد تبدأ <b>تجربتك المجانية 3 أيام</b> فورًا وبكل المزايا. وبعد الدفع اكتب كودك في قسم «الاشتراكات» لتفعيل اشتراكك على أي جهاز.</p>
     <div class="mini" id="trialNote" style="margin-top:6px"></div>
+  </div>
+  <div class="card" id="resetCard" style="display:none">
+    <h3>تعيين كلمة سر جديدة</h3>
+    <p>اختر كلمة سر جديدة لحسابك. تنبيه: هذه كلمة سر حسابك الموحّد، فستتغيّر في كل تطبيقاتنا التي تستعمل نفس البريد.</p>
+    <div class="field" style="margin-top:10px"><label>كلمة السر الجديدة</label><input id="newPass" type="password" placeholder="6 أحرف على الأقل" autocomplete="new-password"></div>
+    <div class="err" id="resetErr"></div>
+    <div class="okbox" id="resetOk"></div>
+    <button class="btn" id="setPassBtn">حفظ كلمة السر والدخول</button>
   </div>
   <div class="foot">فورما DZ — صُنع في الجزائر 🇩🇿<br>التطبيق دليل لياقة وتغذية عام، وليس بديلًا عن استشارة طبية.</div>
 </section>
@@ -690,6 +699,42 @@ $("#authMainBtn").addEventListener("click",async()=>{
 async function sbLogout(){
  try{await sbFetch("/auth/v1/logout",{method:"POST"});}catch(e){}
  setSession(null);S.access=null;save();location.reload();}
+async function sbFetchUser(){
+ if(!sbSession||!sbSession.access_token)return;
+ const r=await sbFetch("/auth/v1/user",{method:"GET"});
+ if(r.status===200&&r.data&&r.data.id){sbSession.user=r.data;setSession(sbSession);}}
+/* password recovery: capture the session Supabase puts in the URL hash */
+let recoveryMode=false;
+(function(){
+ try{
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("type")==="recovery"&&h.get("access_token")){
+   setSession({access_token:h.get("access_token"),refresh_token:h.get("refresh_token"),token_type:"bearer",expires_in:+(h.get("expires_in")||3600),user:null});
+   recoveryMode=true;history.replaceState(null,"",location.pathname+location.search);
+  }
+ }catch(e){}
+})();
+$("#forgotBtn").addEventListener("click",async()=>{
+ const email=$("#authEmail").value.trim();const e=$("#authErr"),o=$("#authOk");
+ e.style.display="none";o.style.display="none";
+ if(!email){e.textContent="اكتب بريدك أولًا، ثم اضغط «نسيت كلمة السر؟» وسنرسل لك رابط التعيين.";e.style.display="block";return;}
+ $("#forgotBtn").disabled=true;
+ try{
+  const r=await sbFetch("/auth/v1/recover?redirect_to="+encodeURIComponent("https://kotayebati.github.io/forma-dz/"),{method:"POST",headers:{},body:JSON.stringify({email})});
+  if(r.status===200){o.textContent="أرسلنا رابط تعيين كلمة السر إلى بريدك. افتح الرسالة من «Supabase» واضغط الرابط، وستعود هنا لاختيار كلمة سرك الجديدة.";o.style.display="block";}
+  else{const m=(r.data&&(r.data.msg||r.data.message))||"";e.textContent=/rate limit/i.test(m)?"أُرسلت رسائل كثيرة في وقت قصير. انتظر قليلًا ثم حاول مجددًا.":"تعذّر إرسال الرابط. تحقق من البريد والاتصال وحاول مجددًا.";e.style.display="block";}
+ }catch(err){e.textContent="مشكلة في الاتصال. تحقق من الإنترنت وحاول مجددًا.";e.style.display="block";}
+ $("#forgotBtn").disabled=false;});
+$("#setPassBtn").addEventListener("click",async()=>{
+ const p=$("#newPass").value;const e=$("#resetErr");e.style.display="none";
+ if(!p||p.length<6){e.textContent="اختر كلمة سر من 6 أحرف على الأقل.";e.style.display="block";return;}
+ $("#setPassBtn").disabled=true;
+ const r=await sbFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({password:p})});
+ if(r.status===200){
+  await sbFetchUser();await syncStatus();
+  $("#resetCard").style.display="none";routeAfterAuth();
+ }else{
+  e.textContent="انتهت صلاحية رابط التعيين. اطلب رابطًا جديدًا من «نسيت كلمة السر؟».";e.style.display="block";$("#setPassBtn").disabled=false;}});
 
 /* ================= ONBOARDING ================= */
 const obSel={goal:null,place:null,days:null,level:null};
@@ -1091,7 +1136,14 @@ $("#installLater").addEventListener("click",()=>$("#installModal").classList.rem
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 updateInstallUI();
 (async()=>{
+ if(recoveryMode&&sbSession){
+  await sbFetchUser();
+  show("login");renderLogin();
+  $("#authCard").style.display="none";$("#resetCard").style.display="block";
+  return;
+ }
  if(sbSession){
+  if(sbSession.user==null)await sbFetchUser();
   const st=await syncStatus();
   if(st){routeAfterAuth();return;}
   /* session refresh may have fixed it */

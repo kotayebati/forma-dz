@@ -443,7 +443,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
       <button class="btn sm ghost" data-gen="30">شهر</button>
       <button class="btn sm ghost" data-gen="90">3 أشهر</button>
       <button class="btn sm ghost" data-gen="365">سنة</button>
-      <button class="btn sm ghost" data-gen="0">دائم</button>
+      <button class="btn sm ghost" data-gen="180">6 أشهر</button>
     </div>
     <div id="genOut" style="margin-top:10px"></div>
   </div>
@@ -458,8 +458,8 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <p class="mini" style="margin-top:8px">عدّل الأسعار من هنا وتحفظ في جهازك. الأسعار لا تظهر للزبون داخل التطبيق.</p>
     <div class="field"><label>شهر (دج)</label><input id="pr30" type="number" inputmode="numeric"></div>
     <div class="field"><label>3 أشهر (دج)</label><input id="pr90" type="number" inputmode="numeric"></div>
+    <div class="field"><label>6 أشهر (دج)</label><input id="pr180" type="number" inputmode="numeric"></div>
     <div class="field"><label>سنة (دج)</label><input id="pr365" type="number" inputmode="numeric"></div>
-    <div class="field"><label>دائم (دج)</label><input id="pr0" type="number" inputmode="numeric"></div>
     <button class="btn ghost" id="priceSave">حفظ الأسعار</button>
     <div class="okbox" id="priceOk" style="margin-top:10px">تم حفظ الأسعار ✅</div>
   </div>
@@ -592,18 +592,19 @@ const BUILTIN_CODES={
 "DZ-K7P2-M9QX":30,"DZ-T4RD-8N2K":30,"DZ-B6WX-3P7M":30,"DZ-H9QK-5T2R":30,"DZ-M3ZN-7K9P":30,"DZ-R8TD-2X6W":30,"DZ-P5KM-9Q3T":30,"DZ-W2XJ-6M8N":30,
 "DZ-Q9M4-T7KP":90,"DZ-N6R2-X8TD":90,"DZ-K3W9-P5QM":90,"DZ-D7TN-4R2K":90,"DZ-X8KP-6W3M":90,"DZ-M9T5-Q2RN":90,
 "DZ-V4K8-N6PX":365,"DZ-G7QM-3T9R":365,"DZ-J2PX-8K5W":365,"DZ-S6TN-4M7Q":365,
-"DZ-Z9K3-P7XM":0,"DZ-F5RW-2Q8T":0,"DZ-A8TM-6N4K":0,"DZ-Y3PX-9W2R":0};
+"DZ-KRQR-ZS4N":180,"DZ-ZSWA-A5MR":180,"DZ-CVD8-8DC6":180,"DZ-T9NH-7QMB":180};
 const OWNER_CODE="ADMIN-9999";
-const DUR_LBL={30:"شهر",90:"3 أشهر",365:"سنة",0:"دائم"};
+const DUR_LBL={30:"شهر",90:"3 أشهر",180:"6 أشهر",365:"سنة"};
 
 /* ================= STATE ================= */
 const KEY="formadz_v1";
 function defState(){return {access:null,trialUsed:false,usedCodes:[],profile:null,cal:null,plan:null,
-doneWorkouts:{},weights:[],measures:null,water:{date:"",cups:0},prices:{"30":500,"90":1200,"365":3000,"0":6000},
+doneWorkouts:{},weights:[],measures:null,water:{date:"",cups:0},prices:{"30":100,"90":300,"180":600,"365":1200},
 genCodes:{},ownerAuthed:false,sheetShown:false};}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defState();}catch(e){S=defState();}
 if(!S.prices)S=Object.assign(defState(),S);
+if(S.prices&&"0"in S.prices)S.prices={"30":100,"90":300,"180":600,"365":1200};
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function hasAccess(){if(!S.access)return false;if(S.access.until===0)return true;return S.access.until>Date.now();}
 function accessLabel(){if(!S.access)return "غير مفعّل";if(S.access.until===0)return "مفعّل — اشتراك دائم ✅";
@@ -624,7 +625,7 @@ $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 /* ================= SERVER AUTH (Supabase) ================= */
 const SB_URL="https://levgwmdftvpckcqpewgl.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxldmd3bWRmdHZwY2tjcXBld2dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjYzODcsImV4cCI6MjExMTY0MjM4N30.1EHvYaprZtDj5OQZ5IQPfZ_4ngI95HMttJdGzlCMBrk";
-const OWNER_EMAIL="adnanemohamed121991@gmail.com";
+const OWNER_EMAIL="adnanea207@gmail.com";
 let sbSession=null;
 try{sbSession=JSON.parse(localStorage.getItem("formadz_session")||"null");}catch(e){sbSession=null;}
 function setSession(x){sbSession=x;if(x)localStorage.setItem("formadz_session",JSON.stringify(x));else localStorage.removeItem("formadz_session");}
@@ -1022,7 +1023,7 @@ function renderSubs(){
  <p style="margin-top:6px">${hasAccess()?"اشتراكك يعمل، ومدربك معك كل يوم. جدّد قبل الانتهاء حتى لا تتوقف خطتك.":"انتهت مدة تفعيلك. اكتب كودًا جديدًا بالأسفل للمتابعة — بياناتك وخطتك محفوظة."}</p>
  ${!hasAccess()?'<button class="btn ghost" id="logoutBtnS" style="margin-top:8px">تسجيل الخروج</button>':""}`;
  const lb=$("#logoutBtnS");if(lb)lb.addEventListener("click",sbLogout);
- const plans=[[30,"شهر كامل"],[90,"3 أشهر"],[365,"سنة كاملة"],[0,"اشتراك دائم"]];
+ const plans=[[30,"شهر كامل"],[90,"3 أشهر"],[180,"6 أشهر"],[365,"سنة كاملة"]];
  $("#subsPlans").innerHTML=plans.map(pl=>{const d=pl[0];const price=S.prices[String(d)];
   const per=d>0?Math.round(price/(d/30)):"";
   return `<div class="card" ${d===90?'style="border-color:var(--green)"':""}><div class="kv" style="border:none;padding:0">
@@ -1068,18 +1069,18 @@ $("#resetBtn").addEventListener("click",()=>{
 
 /* ================= OWNER ================= */
 function renderOwner(){
- const groups=[30,90,365,0];
+ const groups=[30,90,180,365];
  $("#builtinCodes").innerHTML=groups.map(d=>{const codes=Object.keys(BUILTIN_CODES).filter(c=>BUILTIN_CODES[c]===d);
   return `<p style="margin:8px 0 4px"><b>${DUR_LBL[d]}</b> <span class="mini">(${S.prices[String(d)]} دج)</span></p>`+
   codes.map(c=>`<div class="codeitem"><code>${c}</code><span class="grow"></span><button class="btn sm ghost" data-copy="${c}">نسخ</button></div>`).join("");}).join("")+
   `<p class="mini" style="margin-top:6px">هذه الأكواد مسجّلة في الخادم وتعمل عند أي زبون مرة واحدة. اشطب من قائمتك الورقية كل كود تبيعه.</p>`;
  $$("#builtinCodes [data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy,b)));
- $("#priceBox").innerHTML=[30,90,365,0].map(d=>`<div class="kv"><span>${DUR_LBL[d]}</span><b>${S.prices[String(d)]} دج</b></div>`).join("");
- $("#pr30").value=S.prices["30"];$("#pr90").value=S.prices["90"];$("#pr365").value=S.prices["365"];$("#pr0").value=S.prices["0"];}
+ $("#priceBox").innerHTML=[30,90,180,365].map(d=>`<div class="kv"><span>${DUR_LBL[d]}</span><b>${S.prices[String(d)]} دج</b></div>`).join("");
+ $("#pr30").value=S.prices["30"];$("#pr90").value=S.prices["90"];$("#pr180").value=S.prices["180"];$("#pr365").value=S.prices["365"];}
 $$("#v-owner [data-gen]").forEach(b=>b.addEventListener("click",async()=>{
  const days=+b.dataset.gen;
  $("#genOut").innerHTML=`<p class="mini">جارٍ توليد الكود من الخادم…</p>`;
- const r=await sbRpc("forma_api_generate_activation_code",{p_duration_days:days===0?null:days});
+ const r=await sbRpc("forma_api_generate_activation_code",{p_duration_days:days});
  if(r.status===200&&typeof r.data==="string"){
   const code=r.data;
   $("#genOut").innerHTML=`<div class="codeitem"><code>${code}</code><span class="grow"></span><span class="tag">${DUR_LBL[days]}</span><button class="btn sm ghost" id="genCopy">نسخ</button></div><p class="mini">كود خادم جديد: يعمل عند أي زبون مرة واحدة. سجّله عندك قبل بيعه.</p>`;
@@ -1087,7 +1088,7 @@ $$("#v-owner [data-gen]").forEach(b=>b.addEventListener("click",async()=>{
  }else{
   $("#genOut").innerHTML=`<p class="mini" style="color:#FCA5A5">تعذّر التوليد. تأكد أنك داخل بحساب المالك (${OWNER_EMAIL}) وأن اتصالك يعمل.</p>`;}}));
 $("#priceSave").addEventListener("click",()=>{
- S.prices={"30":+$("#pr30").value||0,"90":+$("#pr90").value||0,"365":+$("#pr365").value||0,"0":+$("#pr0").value||0};
+ S.prices={"30":+$("#pr30").value||0,"90":+$("#pr90").value||0,"180":+$("#pr180").value||0,"365":+$("#pr365").value||0};
  save();renderOwner();const o=$("#priceOk");o.style.display="block";setTimeout(()=>o.style.display="none",2500);});
 function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent="تم ✅";setTimeout(()=>btn.textContent=o,1500);}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{prompt("انسخ الكود:",t);});

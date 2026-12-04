@@ -676,10 +676,13 @@ $("#authMainBtn").addEventListener("click",async()=>{
   const path=authMode==="in"?"/auth/v1/token?grant_type=password":"/auth/v1/signup";
   const r=await sbFetch(path,{method:"POST",headers:{},body:JSON.stringify({email,password:pass})});
   if(r.status===200&&r.data&&r.data.access_token){setSession(r.data);await syncStatus();routeAfterAuth();return;}
-  if(authMode==="up"&&r.status===200){e.textContent="أُنشئ الحساب لكن يلزم تأكيد البريد أولًا. افتح بريدك واضغط رابط التأكيد ثم سجّل الدخول.";e.style.display="block";return;}
+  if(authMode==="up"&&r.status===200&&r.data&&Array.isArray(r.data.identities)&&r.data.identities.length===0){
+   e.textContent="هذا البريد مسجّل من قبل عندنا. اضغط زر «عندي حساب — دخول» وسجّل الدخول بنفس كلمة السر.";e.style.display="block";$("#authMainBtn").disabled=false;return;}
+  if(authMode==="up"&&r.status===200){e.textContent="أُنشئ الحساب لكن يلزم تأكيد البريد أولًا. افتح بريدك واضغط رابط التأكيد ثم سجّل الدخول.";e.style.display="block";$("#authMainBtn").disabled=false;return;}
   const m=(r.data&&(r.data.msg||r.data.message||r.data.error_description))||"";
   e.textContent=/invalid login/i.test(m)?"البريد أو كلمة السر غير صحيحة.":
    /already registered/i.test(m)?"هذا البريد مسجّل من قبل. سجّل الدخول بدلًا من ذلك.":
+   /rate limit/i.test(m)?"محاولات كثيرة في وقت قصير. انتظر بضع دقائق ثم حاول مجددًا.":
    "لم يتم الدخول. تحقق من بياناتك واتصالك وحاول مجددًا.";
   e.style.display="block";
  }catch(err){e.textContent="مشكلة في الاتصال. تحقق من الإنترنت وحاول مجددًا.";e.style.display="block";}

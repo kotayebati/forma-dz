@@ -179,16 +179,15 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <div>📈 متابعة وزنك وتقدّمك يومًا بعد يوم</div>
   </div>
   <div class="card">
-    <h3>عندك كود تفعيل؟</h3>
-    <div class="field"><input id="codeInput" type="text" placeholder="مثال: DZ-XXXX-XXXX" autocomplete="off"></div>
-    <div class="err" id="loginErr"></div>
-    <button class="btn" id="redeemBtn">تفعيل الكود</button>
-  </div>
-  <div class="card" style="text-align:center">
-    <h3>ليس عندك كود؟</h3>
-    <p>جرّب التطبيق مجانًا 3 أيام كاملة بكل المزايا، ثم فعّل بكود من عندنا متى شئت.</p>
-    <button class="btn orange" id="trialBtn" style="margin-top:10px">ابدأ التجربة المجانية — 3 أيام</button>
-    <div class="mini" id="trialNote" style="margin-top:8px"></div>
+    <h3 id="authTitle">دخول بحسابك</h3>
+    <div class="field"><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="example@mail.com" autocomplete="email"></div>
+    <div class="field"><label>كلمة السر</label><input id="authPass" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password"></div>
+    <div class="err" id="authErr"></div>
+    <div class="okbox" id="authOk"></div>
+    <button class="btn" id="authMainBtn">دخول</button>
+    <button class="btn ghost" id="authSwitchBtn" style="margin-top:9px">ليس عندي حساب — إنشاء حساب جديد</button>
+    <p class="mini" style="margin-top:9px">بإنشاء حساب جديد تبدأ <b>تجربتك المجانية 3 أيام</b> فورًا وبكل المزايا. وبعد الدفع اكتب كودك في قسم «الاشتراكات» لتفعيل اشتراكك على أي جهاز.</p>
+    <div class="mini" id="trialNote" style="margin-top:6px"></div>
   </div>
   <div class="foot">فورما DZ — صُنع في الجزائر 🇩🇿<br>التطبيق دليل لياقة وتغذية عام، وليس بديلًا عن استشارة طبية.</div>
 </section>
@@ -411,9 +410,8 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
   <div class="card" id="subsStatus"></div>
   <div id="subsPlans"></div>
   <div class="card" id="subsTrialCard">
-    <h3>🎁 تجربتك المجانية — 3 أيام</h3>
-    <p>إن لم تجرّب التطبيق بعد، فعّل تجربتك المجانية الآن واستمتع بكل شيء: الخطة، الوصفات، والمتابعة.</p>
-    <button class="btn orange" id="trialBtn2" style="margin-top:10px">ابدأ التجربة المجانية — 3 أيام</button>
+    <h3>🎁 التجربة المجانية — 3 أيام</h3>
+    <p id="trialState">كل حساب جديد يبدأ بتجربة مجانية 3 أيام بكل المزايا، تلقائيًا من لحظة إنشاء الحساب.</p>
   </div>
   <div class="card">
     <h3>🔑 عندك كود تفعيل؟</h3>
@@ -431,7 +429,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
   <h2 class="ptitle">لوحة المالك 👑</h2>
   <p class="pdesc">هذه اللوحة لا تظهر للزبائن أبدًا. تظهر لك وحدك عند الدخول بكود المالك أو بالضغط 5 مرات على الشعار.</p>
   <div class="card">
-    <h3>🎟️ توليد كود تفعيل (يعمل على هذا الجهاز)</h3>
+    <h3>🎟️ توليد كود تفعيل (من الخادم — يعمل عند أي زبون)</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button class="btn sm ghost" data-gen="30">شهر</button>
       <button class="btn sm ghost" data-gen="90">3 أشهر</button>
@@ -614,34 +612,81 @@ function goBack(){const prev=navStack.pop()||"home";show(prev);render(prev);}
 $("#backBtn").addEventListener("click",goBack);
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 
-/* ================= AUTH ================= */
-function grantAccess(days,type){
- const now=Date.now();let base=now;
- if(S.access&&S.access.until!==0&&S.access.until>now)base=S.access.until;
- if(S.access&&S.access.until===0&&days!==0){/* permanent stays permanent */}
- else if(days===0){S.access={type:type,until:0};}
- else{S.access={type:type,until:base+days*86400000};}
- save();}
-function tryRedeem(raw){
+/* ================= SERVER AUTH (Supabase) ================= */
+const SB_URL="https://levgwmdftvpckcqpewgl.supabase.co";
+const SB_KEY="[REDACTED_JWT]";
+const OWNER_EMAIL="adnanea207@gmail.com";
+let sbSession=null;
+try{sbSession=JSON.parse(localStorage.getItem("formadz_session")||"null");}catch(e){sbSession=null;}
+function setSession(x){sbSession=x;if(x)localStorage.setItem("formadz_session",JSON.stringify(x));else localStorage.removeItem("formadz_session");}
+function isOwner(){return !!(sbSession&&sbSession.user&&sbSession.user.email===OWNER_EMAIL);}
+async function sbFetch(path,opts){
+ opts=opts||{};const h={"apikey":SB_KEY,"Content-Type":"application/json"};
+ if(sbSession&&sbSession.access_token)h["Authorization"]="Bearer "+sbSession.access_token;
+ if(opts.headers)Object.assign(h,opts.headers);
+ const r=await fetch(SB_URL+path,Object.assign({},opts,{headers:h}));
+ let data=null;try{data=await r.json();}catch(e){}
+ return {status:r.status,data};}
+async function sbRefresh(){
+ if(!sbSession||!sbSession.refresh_token)return false;
+ const r=await sbFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+ if(r.status===200&&r.data&&r.data.access_token){setSession(r.data);return true;}
+ setSession(null);return false;}
+async function sbRpc(name,args){
+ let r=await sbFetch("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args||{})});
+ if(r.status===401){if(await sbRefresh())r=await sbFetch("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args||{})});}
+ return r;}
+async function syncStatus(){
+ if(!sbSession)return null;
+ const r=await sbRpc("forma_api_my_status");
+ if(r.status!==200||!r.data)return null;
+ const st=r.data;
+ if(st.state==="permanent")S.access={type:"code",until:0};
+ else if(st.state==="active")S.access={type:"code",until:new Date(st.until).getTime()};
+ else if(st.state==="trial")S.access={type:"trial",until:new Date(st.until).getTime()};
+ else S.access=null;
+ S.serverState=st.state;save();return st;}
+async function serverRedeem(raw){
  const code=String(raw||"").trim().toUpperCase();
  if(!code)return {ok:false,msg:"اكتب الكود أولًا."};
- if(code===OWNER_CODE){S.ownerAuthed=true;save();return {ok:true,owner:true};}
- if(S.usedCodes.includes(code))return {ok:false,msg:"هذا الكود استُعمل من قبل. كل كود يعمل مرة واحدة."};
- let days=null;
- if(Object.prototype.hasOwnProperty.call(BUILTIN_CODES,code))days=BUILTIN_CODES[code];
- else if(S.genCodes[code]&&!S.genCodes[code].used){days=S.genCodes[code].days;S.genCodes[code].used=true;}
- if(days===null)return {ok:false,msg:"هذا الكود غير صحيح. تأكد من كتابته كما وصلك تمامًا."};
- S.usedCodes.push(code);grantAccess(days,"code");
- return {ok:true,days};}
+ if(code===OWNER_CODE){if(isOwner()){S.ownerAuthed=true;save();return {ok:true,owner:true};}
+  return {ok:false,msg:"لوحة المالك تفتح من حساب المالك فقط."};}
+ if(!sbSession)return {ok:false,msg:"سجّل الدخول أولًا."};
+ const r=await sbRpc("forma_api_redeem_activation_code",{p_code:code});
+ if(r.status===200&&r.data===true){await syncStatus();return {ok:true};}
+ if(r.status===200)return {ok:false,msg:"هذا الكود غير صحيح أو استُعمل من قبل. تأكد من كتابته كما وصلك تمامًا."};
+ return {ok:false,msg:"حدثت مشكلة في الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا."};}
 function enterApp(){if(!S.profile){go("onboard");}else{go("home");}}
-$("#redeemBtn").addEventListener("click",()=>{
- const r=tryRedeem($("#codeInput").value);const e=$("#loginErr");
- if(r.owner){go("owner");return;}
- if(!r.ok){e.textContent=r.msg;e.style.display="block";return;}
- e.style.display="none";enterApp();});
-$("#trialBtn").addEventListener("click",()=>{
- if(S.trialUsed){const e=$("#loginErr");e.textContent="جرّبت التطبيق من قبل على هذا الجهاز. فعّل بكود للمتابعة.";e.style.display="block";return;}
- S.trialUsed=true;S.access={type:"trial",until:Date.now()+3*86400000};save();enterApp();});
+function routeAfterAuth(){
+ if(hasAccess())enterApp();
+ else go("subs");}
+let authMode="in";
+$("#authSwitchBtn").addEventListener("click",()=>{
+ authMode=authMode==="in"?"up":"in";
+ $("#authTitle").textContent=authMode==="in"?"دخول بحسابك":"إنشاء حساب جديد";
+ $("#authMainBtn").textContent=authMode==="in"?"دخول":"إنشاء حسابي وبدء التجربة";
+ $("#authSwitchBtn").textContent=authMode==="in"?"ليس عندي حساب — إنشاء حساب جديد":"عندي حساب — دخول";
+ $("#authErr").style.display="none";$("#authOk").style.display="none";});
+$("#authMainBtn").addEventListener("click",async()=>{
+ const email=$("#authEmail").value.trim(),pass=$("#authPass").value;
+ const e=$("#authErr"),o=$("#authOk");e.style.display="none";o.style.display="none";
+ if(!email||!pass||pass.length<6){e.textContent="اكتب بريدًا صحيحًا وكلمة سر من 6 أحرف على الأقل.";e.style.display="block";return;}
+ $("#authMainBtn").disabled=true;
+ try{
+  const path=authMode==="in"?"/auth/v1/token?grant_type=password":"/auth/v1/signup";
+  const r=await sbFetch(path,{method:"POST",headers:{},body:JSON.stringify({email,password:pass})});
+  if(r.status===200&&r.data&&r.data.access_token){setSession(r.data);await syncStatus();routeAfterAuth();return;}
+  if(authMode==="up"&&r.status===200){e.textContent="أُنشئ الحساب لكن يلزم تأكيد البريد أولًا. افتح بريدك واضغط رابط التأكيد ثم سجّل الدخول.";e.style.display="block";return;}
+  const m=(r.data&&(r.data.msg||r.data.message||r.data.error_description))||"";
+  e.textContent=/invalid login/i.test(m)?"البريد أو كلمة السر غير صحيحة.":
+   /already registered/i.test(m)?"هذا البريد مسجّل من قبل. سجّل الدخول بدلًا من ذلك.":
+   "لم يتم الدخول. تحقق من بياناتك واتصالك وحاول مجددًا.";
+  e.style.display="block";
+ }catch(err){e.textContent="مشكلة في الاتصال. تحقق من الإنترنت وحاول مجددًا.";e.style.display="block";}
+ $("#authMainBtn").disabled=false;});
+async function sbLogout(){
+ try{await sbFetch("/auth/v1/logout",{method:"POST"});}catch(e){}
+ setSession(null);S.access=null;save();location.reload();}
 
 /* ================= ONBOARDING ================= */
 const obSel={goal:null,place:null,days:null,level:null};
@@ -925,7 +970,10 @@ $("#mSave").addEventListener("click",()=>{
 /* ================= SUBSCRIPTIONS ================= */
 function renderSubs(){
  $("#subsStatus").innerHTML=`<h3>📌 حالة اشتراكك</h3><div class="kv"><span>الحالة</span><b>${esc(accessLabel())}</b></div>
- <p style="margin-top:6px">${hasAccess()?"اشتراكك يعمل، ومدربك معك كل يوم. جدّد قبل الانتهاء حتى لا تتوقف خطتك.":"فعّل كودًا أو ابدأ تجربتك المجانية للمتابعة مع مدربك."}</p>`;
+ ${sbSession?`<div class="kv"><span>حسابك</span><b>${esc(sbSession.user.email)}</b></div>`:""}
+ <p style="margin-top:6px">${hasAccess()?"اشتراكك يعمل، ومدربك معك كل يوم. جدّد قبل الانتهاء حتى لا تتوقف خطتك.":"انتهت مدة تفعيلك. اكتب كودًا جديدًا بالأسفل للمتابعة — بياناتك وخطتك محفوظة."}</p>
+ ${!hasAccess()?'<button class="btn ghost" id="logoutBtnS" style="margin-top:8px">تسجيل الخروج</button>':""}`;
+ const lb=$("#logoutBtnS");if(lb)lb.addEventListener("click",sbLogout);
  const plans=[[30,"شهر كامل"],[90,"3 أشهر"],[365,"سنة كاملة"],[0,"اشتراك دائم"]];
  $("#subsPlans").innerHTML=plans.map(pl=>{const d=pl[0];const price=S.prices[String(d)];
   const per=d>0?Math.round(price/(d/30)):"";
@@ -933,17 +981,17 @@ function renderSubs(){
    <span style="color:var(--text);font-size:16px"><b>${pl[1]}</b> ${d===90?'<span class="tag">الأكثر مبيعًا</span>':""}${d===0?'<span class="tag org">بلا تجديد أبدًا</span>':""}<br>
    <small class="mini">${d>0?"يعادل حوالي "+per+" دج في الشهر":"دفعة واحدة… ومدربك معك للأبد"}</small></span>
    <b style="font-size:20px;color:var(--green)">${price} دج</b></div></div>`;}).join("");
- $("#subsTrialCard").style.display=S.trialUsed?"none":"block";
+ const ts=$("#trialState");
+ if(ts)ts.textContent=S.serverState==="trial"?"أنت الآن في تجربتك المجانية — تنتهي "+new Date(S.access.until).toLocaleDateString("ar-DZ")+". فعّل كودًا قبل انتهائها حتى لا تتوقف خطتك.":
+  S.serverState==="locked"?"انتهت تجربتك المجانية. فعّل اشتراكك بكود للمتابعة مع مدربك.":
+  "كل حساب جديد يبدأ بتجربة مجانية 3 أيام بكل المزايا، تلقائيًا من لحظة إنشاء الحساب.";
  const ss=$("#subsSmall");if(ss)ss.textContent=hasAccess()?accessLabel():"فعّل اشتراكك أو جرّب مجانًا 3 أيام";}
-$("#redeemBtn3").addEventListener("click",()=>{
- const r=tryRedeem($("#codeInput3").value);
+$("#redeemBtn3").addEventListener("click",async()=>{
+ const r=await serverRedeem($("#codeInput3").value);
  if(r.owner){go("owner");return;}
  const e=$("#redeemErr3"),o=$("#redeemOk3");
  if(!r.ok){e.textContent=r.msg;e.style.display="block";o.style.display="none";return;}
  e.style.display="none";o.style.display="block";renderSubs();});
-$("#trialBtn2").addEventListener("click",()=>{
- if(S.trialUsed)return;
- S.trialUsed=true;S.access={type:"trial",until:Date.now()+3*86400000};save();renderSubs();});
 
 /* ================= SETTINGS ================= */
 function renderSettings(){
@@ -953,11 +1001,14 @@ function renderSettings(){
  <div class="kv"><span>الوزن / الطول</span><b>${p.weight} كغ / ${p.height} سم</b></div>
  <div class="kv"><span>المكان والأيام</span><b>${p.place==="gym"?"الصالة":"المنزل"} — ${p.days} أيام</b></div>
  <div class="kv"><span>هدف السعرات</span><b>${S.cal.target} سعرة</b></div>`:"";
- $("#accountBox").innerHTML=`<div class="kv"><span>الحالة</span><b>${esc(accessLabel())}</b></div>`;
+ $("#accountBox").innerHTML=`<div class="kv"><span>الحالة</span><b>${esc(accessLabel())}</b></div>
+ ${sbSession?`<div class="kv"><span>حسابك</span><b>${esc(sbSession.user.email)}</b></div>
+ <button class="btn ghost" id="logoutBtn" style="margin-top:10px">تسجيل الخروج</button>`:""}`;
+ const lb2=$("#logoutBtn");if(lb2)lb2.addEventListener("click",sbLogout);
  updateInstallUI();}
 $("#editProfileBtn").addEventListener("click",()=>{if(S.profile)$("#obName").value=S.profile.name;obStep(1);go("onboard");});
-$("#redeemBtn2").addEventListener("click",()=>{
- const r=tryRedeem($("#codeInput2").value);
+$("#redeemBtn2").addEventListener("click",async()=>{
+ const r=await serverRedeem($("#codeInput2").value);
  if(r.owner){go("owner");return;}
  const e=$("#redeemErr2"),o=$("#redeemOk2");
  if(!r.ok){e.textContent=r.msg;e.style.display="block";o.style.display="none";return;}
@@ -968,20 +1019,25 @@ $("#resetBtn").addEventListener("click",()=>{
  localStorage.removeItem(KEY);location.reload();});
 
 /* ================= OWNER ================= */
-function randCode(){const cs="ABCDEFGHJKMNPQRSTUVWXYZ23456789";const g=()=>Array.from({length:4},()=>cs[Math.floor(Math.random()*cs.length)]).join("");return "DZ-"+g()+"-"+g();}
 function renderOwner(){
  const groups=[30,90,365,0];
  $("#builtinCodes").innerHTML=groups.map(d=>{const codes=Object.keys(BUILTIN_CODES).filter(c=>BUILTIN_CODES[c]===d);
   return `<p style="margin:8px 0 4px"><b>${DUR_LBL[d]}</b> <span class="mini">(${S.prices[String(d)]} دج)</span></p>`+
-  codes.map(c=>{const used=S.usedCodes.includes(c);
-   return `<div class="codeitem"><code>${c}</code><span class="grow"></span>${used?'<span class="tag org">استُعمل</span>':`<button class="btn sm ghost" data-copy="${c}">نسخ</button>`}</div>`;}).join("");}).join("");
+  codes.map(c=>`<div class="codeitem"><code>${c}</code><span class="grow"></span><button class="btn sm ghost" data-copy="${c}">نسخ</button></div>`).join("");}).join("")+
+  `<p class="mini" style="margin-top:6px">هذه الأكواد مسجّلة في الخادم وتعمل عند أي زبون مرة واحدة. اشطب من قائمتك الورقية كل كود تبيعه.</p>`;
  $$("#builtinCodes [data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy,b)));
  $("#priceBox").innerHTML=[30,90,365,0].map(d=>`<div class="kv"><span>${DUR_LBL[d]}</span><b>${S.prices[String(d)]} دج</b></div>`).join("");
  $("#pr30").value=S.prices["30"];$("#pr90").value=S.prices["90"];$("#pr365").value=S.prices["365"];$("#pr0").value=S.prices["0"];}
-$$("#v-owner [data-gen]").forEach(b=>b.addEventListener("click",()=>{
- const days=+b.dataset.gen;const code=randCode();S.genCodes[code]={days,used:false};save();
- $("#genOut").innerHTML=`<div class="codeitem"><code>${code}</code><span class="grow"></span><span class="tag">${DUR_LBL[days]}</span><button class="btn sm ghost" id="genCopy">نسخ</button></div><p class="mini">هذا الكود يعمل على هذا الجهاز فقط (أكواد البيع العامة هي «المدمجة» بالأسفل).</p>`;
- $("#genCopy").addEventListener("click",e=>copyText(code,e.target));}));
+$$("#v-owner [data-gen]").forEach(b=>b.addEventListener("click",async()=>{
+ const days=+b.dataset.gen;
+ $("#genOut").innerHTML=`<p class="mini">جارٍ توليد الكود من الخادم…</p>`;
+ const r=await sbRpc("forma_api_generate_activation_code",{p_duration_days:days===0?null:days});
+ if(r.status===200&&typeof r.data==="string"){
+  const code=r.data;
+  $("#genOut").innerHTML=`<div class="codeitem"><code>${code}</code><span class="grow"></span><span class="tag">${DUR_LBL[days]}</span><button class="btn sm ghost" id="genCopy">نسخ</button></div><p class="mini">كود خادم جديد: يعمل عند أي زبون مرة واحدة. سجّله عندك قبل بيعه.</p>`;
+  $("#genCopy").addEventListener("click",e=>copyText(code,e.target));
+ }else{
+  $("#genOut").innerHTML=`<p class="mini" style="color:#FCA5A5">تعذّر التوليد. تأكد أنك داخل بحساب المالك (${OWNER_EMAIL}) وأن اتصالك يعمل.</p>`;}}));
 $("#priceSave").addEventListener("click",()=>{
  S.prices={"30":+$("#pr30").value||0,"90":+$("#pr90").value||0,"365":+$("#pr365").value||0,"0":+$("#pr0").value||0};
  save();renderOwner();const o=$("#priceOk");o.style.display="block";setTimeout(()=>o.style.display="none",2500);});
@@ -994,8 +1050,9 @@ let logoTaps=[];
 $("#logoImg").addEventListener("click",()=>{
  const now=Date.now();logoTaps=logoTaps.filter(t=>now-t<2500);logoTaps.push(now);
  if(logoTaps.length>=5){logoTaps=[];
-  if(S.ownerAuthed)go("owner");
-  else{go("settings");const e=$("#redeemErr2");e.textContent="لفتح لوحة المالك اكتب كود المالك في خانة الكود بالأسفل.";e.style.display="block";}}});
+  if(isOwner()){S.ownerAuthed=true;save();go("owner");}
+  else if(sbSession){go("settings");const e=$("#redeemErr2");e.textContent="لوحة المالك تفتح من حساب المالك فقط ("+OWNER_EMAIL+").";e.style.display="block";}
+  else{show("login");const e=$("#authErr");e.textContent="سجّل الدخول بحساب المالك أولًا لفتح اللوحة.";e.style.display="block";}}});
 
 /* ================= SHARE ================= */
 async function shareApp(){
@@ -1030,8 +1087,15 @@ $("#installLater").addEventListener("click",()=>$("#installModal").classList.rem
 /* ================= INIT ================= */
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 updateInstallUI();
-if(hasAccess()){if(S.profile){go("home");}else{show("onboard");obStep(1);}}
-else{show("login");renderLogin();}
+(async()=>{
+ if(sbSession){
+  const st=await syncStatus();
+  if(st){routeAfterAuth();return;}
+  /* session refresh may have fixed it */
+  if(sbSession){const st2=await syncStatus();if(st2){routeAfterAuth();return;}}
+ }
+ show("login");renderLogin();
+})();
 </script>
 </body>
 </html>

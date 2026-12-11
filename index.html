@@ -1134,26 +1134,32 @@ $("#installLater").addEventListener("click",()=>$("#installModal").classList.rem
 if("serviceWorker" in navigator&&navigator.userAgent.indexOf("FormaDZApp")===-1){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 updateInstallUI();
 (async()=>{
- try{
-  if(recoveryMode&&sbSession){
-   await sbFetchUser();
-   show("login");renderLogin();
-   $("#authCard").style.display="none";$("#resetCard").style.display="block";
-   return;
-  }
-  if(sbSession){
+ /* Fast startup: paint from local state immediately, verify with the server in the background.
+    Never block the first screen on the network (weak connection = slow or black screen). */
+ if(recoveryMode&&sbSession){
+  show("login");renderLogin();
+  $("#authCard").style.display="none";$("#resetCard").style.display="block";
+  try{await sbFetchUser();}catch(e){}
+  return;
+ }
+ if(sbSession&&hasAccess()){
+  enterApp();
+  try{
+   if(sbSession.user==null)await sbFetchUser();
+   const st=await syncStatus();
+   if(st&&!hasAccess())routeAfterAuth(); /* access ended on the server: lock */
+  }catch(e){/* offline: keep using local access */}
+  return;
+ }
+ show("login");renderLogin();
+ if(sbSession){
+  try{
    if(sbSession.user==null)await sbFetchUser();
    const st=await syncStatus();
    if(st){routeAfterAuth();return;}
-   /* session refresh may have fixed it */
-   if(sbSession){const st2=await syncStatus();if(st2){routeAfterAuth();return;}}
-   /* server unreachable but local access still valid: open the app, never a black screen */
-   if(hasAccess()){enterApp();return;}
-  }
- }catch(e){
-  if(sbSession&&hasAccess()){enterApp();return;}
+   if(sbSession){const st2=await syncStatus();if(st2)routeAfterAuth();}
+  }catch(e){/* stay on the login screen */}
  }
- show("login");renderLogin();
 })();
 </script>
 </body>

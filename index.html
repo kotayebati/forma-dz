@@ -739,7 +739,7 @@ $$("[data-eye]").forEach(btn=>btn.addEventListener("click",()=>{
  inp.focus();}));
 $("#googleBtn").addEventListener("click",()=>{
  const o=$("#authOk");o.textContent="جارٍ الانتقال إلى Google…";o.style.display="block";
- location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(APP_URL);});
+ location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(APP_URL)+"&prompt=select_account";});
 function jwtClaims(token){
  try{
   const part=String(token||"").split(".")[1];if(!part)return{};

@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>فورما DZ — مدربك الشخصي</title>
-<meta name="description" content="فورما DZ: مدربك الشخصي الجزائري — خطة تمارين ووصفات جزائرية وحساب سعرات سهل للتضخيم والتنشيف، يتابعك خطوة بخطوة.">
-<meta name="theme-color" content="#0B0F0C">
+<title>FORMA DZ — مدربك الشخصي</title>
+<meta name="description" content="FORMA DZ: مدربك الشخصي الجزائري — خطة تمارين ووصفات جزائرية وحساب سعرات سهل للتضخيم والتنشيف، يتابعك خطوة بخطوة.">
+<meta name="theme-color" content="#071410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forma DZ">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -157,15 +161,89 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
 .eye-btn:hover{background:var(--card)}
 .eye-btn:focus-visible{outline:2px solid var(--green);outline-offset:1px}
 .eye-btn svg{width:23px;height:23px}
+
+/* ===== صورة الشعار السينمائي تتحرك داخل التطبيق ===== */
+@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-.6deg) scale(1);
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(163,230,53,.35))}
+  50%{transform:translateY(-8px) rotate(.6deg) scale(1.025);
+  filter:drop-shadow(0 22px 30px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(163,230,53,.75))}}
+@keyframes logoShine{0%,55%{transform:translateX(-130%) skewX(-18deg)}85%,100%{transform:translateX(240%) skewX(-18deg)}}
+.mascot-wrap{position:relative;display:block;animation:logoFloat 4.5s ease-in-out infinite;will-change:transform,filter}
+.mascot-wrap img{width:100%;height:100%;object-fit:cover;display:block;border-radius:18px}
+.mascot-shine{position:absolute;inset:0;border-radius:18px;overflow:hidden;pointer-events:none}
+.mascot-shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),rgba(163,230,53,.28),transparent);
+  animation:logoShine 4.5s ease-in-out infinite}
+.header-logo{width:52px;height:52px;flex:0 0 auto}
+.header-logo img{border:1px solid rgba(163,230,53,.55);border-radius:14px}
+.login-hero .mascot-wrap{width:205px;height:205px;margin:0 auto 12px}
+.login-hero .mascot-wrap img{border:1px solid rgba(163,230,53,.55);border-radius:26px}
+.login-hero h2{direction:ltr;letter-spacing:.5px}
+.hwrap h1{direction:ltr}
+.coach .who .av{overflow:hidden;padding:0}
+.coach .who .av img{width:100%;height:100%;object-fit:cover;display:block}
+@media(prefers-reduced-motion:reduce){
+  .mascot-wrap,.mascot-shine::after{animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
+/* ===== بداية خلفية الشعار المضيئة والتلميع السينمائي =====
+   لحذف الخلفية إن أمر عدنان: احذف هذا القسم كاملًا من هنا إلى علامة النهاية،
+   فتعود الخلفية الأصلية دون لمس أي ميزة أو بيانات. */
+body{background:linear-gradient(180deg,#0a1f18 0,#071410 58%,#040c09 100%);position:relative}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(180deg,rgba(7,20,16,.10) 0,rgba(7,20,16,.30) 42%,rgba(7,20,16,.66) 78%,rgba(4,12,9,.90) 100%),
+    radial-gradient(520px 300px at 50% 12%,rgba(163,230,53,.20),transparent 68%),
+    radial-gradient(460px 320px at 88% 30%,rgba(245,158,11,.16),transparent 70%),
+    url("bg-logo.png") center 12% / min(152vw,780px) auto no-repeat,
+    linear-gradient(180deg,#0a1f18 0,#071410 58%,#040c09 100%);
+  filter:saturate(1.09) brightness(1.05);transform:scale(1.012)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(720px 420px at 50% -8%,rgba(255,255,255,.12),transparent 62%),
+    radial-gradient(520px 360px at 0% 72%,rgba(34,197,94,.13),transparent 68%),
+    radial-gradient(560px 380px at 100% 82%,rgba(245,158,11,.13),transparent 68%),
+    linear-gradient(180deg,transparent 55%,rgba(4,12,9,.38) 100%)}
+header,main{position:relative;z-index:1}
+header{background:rgba(7,20,16,.82);backdrop-filter:blur(18px) saturate(1.35);
+  border-bottom:1px solid rgba(163,230,53,.45);box-shadow:0 16px 38px rgba(0,0,0,.45)}
+.hwrap h1{background:linear-gradient(115deg,#fef9c3 0,#fbbf24 34%,#fff 52%,#a3e635 74%,#22c55e 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hwrap h1 span{color:transparent}
+.login-hero h2{background:linear-gradient(115deg,#fef9c3 0,#fbbf24 34%,#fff 52%,#a3e635 74%,#22c55e 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 18px rgba(0,0,0,.5))}
+.login-hero h2 span{color:transparent}
+.login-hero p{color:#ecfdf5;text-shadow:0 2px 14px rgba(0,0,0,.85);
+  background:rgba(7,20,16,.48);border:1px solid rgba(255,255,255,.16);border-radius:18px;
+  padding:10px 14px;backdrop-filter:blur(10px) saturate(1.25)}
+.card,.gcard,.row,.choice,.feat div,.sheet{
+  background:linear-gradient(180deg,rgba(21,32,25,.88),rgba(15,24,19,.86));
+  border:1px solid rgba(163,230,53,.30);backdrop-filter:blur(16px) saturate(1.28);
+  box-shadow:0 20px 46px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10)}
+.gcard:nth-child(4n+1){border-top:5px solid #22c55e}
+.gcard:nth-child(4n+2){border-top:5px solid #f59e0b}
+.gcard:nth-child(4n+3){border-top:5px solid #38bdf8}
+.gcard:nth-child(4n+4){border-top:5px solid #f472b6}
+.coach{background:linear-gradient(135deg,rgba(20,83,45,.92),rgba(22,101,52,.88) 55%,rgba(21,128,61,.9));
+  backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(163,230,53,.5);
+  box-shadow:0 24px 54px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn{box-shadow:0 14px 32px rgba(34,197,94,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{box-shadow:none}
+.field input,.field select{background:rgba(28,36,29,.92)}
+.macro,.codeitem{background:rgba(28,36,29,.88);backdrop-filter:blur(12px) saturate(1.2)}
+.chip{background:rgba(28,36,29,.9)}
+@media print{body::before,body::after{display:none!important}body{background:#fff}}
+/* ===== نهاية خلفية الشعار المضيئة والتلميع السينمائي ===== */
 </style>
 </head>
 <body>
 
 <header>
   <div class="hwrap">
-    <img class="logo" id="logoImg" src="logo.svg" alt="فورما DZ">
+    <span class="mascot-wrap header-logo"><img id="logoImg" src="cinematic-logo.png" alt="FORMA DZ"><span class="mascot-shine"></span></span>
     <div>
-      <h1>فورما <span>DZ</span></h1>
+      <h1>FORMA <span>DZ</span></h1>
       <div class="sub">مدربك الشخصي… خطوة بخطوة</div>
     </div>
     <button id="installBtn">📥 ثبّت التطبيق</button>
@@ -178,8 +256,8 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
 <!-- ============ LOGIN / GATE ============ -->
 <section class="view" id="v-login">
   <div class="login-hero">
-    <img class="logo" src="logo.svg" alt="">
-    <h2>فورما <span>DZ</span></h2>
+    <span class="mascot-wrap"><img src="cinematic-logo.png" alt="FORMA DZ"><span class="mascot-shine"></span></span>
+    <h2>FORMA <span>DZ</span></h2>
     <p>مدربك الشخصي في جيبك: خطة تمارين على مقاسك، وصفات جزائرية 100%، وحساب سعرات سهل ومفهوم… ويتابعك خطوة بخطوة كأنه مدرب عالمي بجانبك.</p>
   </div>
   <div class="feat">
@@ -211,7 +289,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
     <div class="okbox" id="resetOk"></div>
     <button class="btn" id="setPassBtn">حفظ كلمة السر والدخول</button>
   </div>
-  <div class="foot">فورما DZ — صُنع في الجزائر 🇩🇿<br>التطبيق دليل لياقة وتغذية عام، وليس بديلًا عن استشارة طبية.</div>
+  <div class="foot">FORMA DZ — صُنع في الجزائر 🇩🇿<br>التطبيق دليل لياقة وتغذية عام، وليس بديلًا عن استشارة طبية.</div>
 </section>
 
 <!-- ============ ONBOARDING ============ -->
@@ -279,7 +357,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
 <!-- ============ HOME ============ -->
 <section class="view" id="v-home">
   <div class="coach">
-    <div class="who"><div class="av">🤖</div><div><b>مدربك الشخصي</b><small id="coachGoal">—</small></div></div>
+    <div class="who"><div class="av"><img src="cinematic-logo.png" alt="FORMA DZ"></div><div><b>مدربك الشخصي</b><small id="coachGoal">—</small></div></div>
     <div class="msg" id="coachMsg">—</div>
     <div class="bar"><i id="coachBar" style="width:0%"></i></div>
     <div class="barlbl" id="coachBarLbl"></div>
@@ -400,7 +478,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
   </div>
   <div class="card">
     <h3>📥 تثبيت التطبيق</h3>
-    <p>ثبّت فورما DZ على شاشة هاتفك ليفتح كتطبيق كامل بضغطة واحدة.</p>
+    <p>ثبّت FORMA DZ على شاشة هاتفك ليفتح كتطبيق كامل بضغطة واحدة.</p>
     <button class="btn" id="installBtn2" style="margin-top:10px">📥 ثبّت التطبيق الآن</button>
     <p class="mini" id="installState" style="margin-top:8px"></p>
   </div>
@@ -428,7 +506,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
 <!-- ============ SUBSCRIPTIONS (customer) ============ -->
 <section class="view" id="v-subs">
   <h2 class="ptitle">الاشتراكات 💳</h2>
-  <p class="pdesc">جرّب مجانًا 3 أيام بكل المزايا، ثم اختر خطتك وفعّلها بكود يعطيه لك فريق فورما DZ بعد الدفع. بلا بطاقة بنكية وبلا تعقيد.</p>
+  <p class="pdesc">جرّب مجانًا 3 أيام بكل المزايا، ثم اختر خطتك وفعّلها بكود يعطيه لك فريق FORMA DZ بعد الدفع. بلا بطاقة بنكية وبلا تعقيد.</p>
   <div class="card" id="subsStatus"></div>
   <div id="subsPlans"></div>
   <div class="card" id="subsTrialCard">
@@ -483,7 +561,7 @@ canvas.chart{width:100%;height:170px;background:var(--card2);border:1px solid va
 <!-- ============ INSTALL SHEET ============ -->
 <div class="modal" id="installModal">
   <div class="sheet">
-    <h3>📥 ثبّت فورما DZ</h3>
+    <h3>📥 ثبّت FORMA DZ</h3>
     <p id="installHow">اضغط زر «ثبّت الآن» وسيقترح عليك هاتفك تثبيت التطبيق على شاشتك الرئيسية. بعدها يفتح التطبيق بضغطة واحدة كأي تطبيق عادي.</p>
     <button class="btn" id="installNow">ثبّت الآن</button>
     <button class="btn ghost" id="installLater" style="margin-top:9px">لاحقًا</button>
@@ -756,7 +834,7 @@ function openGoogleAuth(url){
    يسلّمه للتطبيق (لا assetlinks على GitHub Pages)، فبعد نجاح الدخول في
    المتصفح نعرض زرًا يفتح التطبيق المثبّت بنية صريحة لحزمته حاملًا
    الجلسة في ?oauth= فيقرأها التطبيق ويجد نفسه مربوطًا. */
-const APP_PACKAGE="com.kotayebati.formadz",APP_NAME_AR="فورما DZ";
+const APP_PACKAGE="com.kotayebati.formadz",APP_NAME_AR="FORMA DZ";
 let oauthHandoff=null;
 function isEmbeddedShell(){return /RihlaApp\/|FarhaApp\/|FormaDZApp\/|;\s*wv\)/.test(navigator.userAgent||"")}
 function captureOAuthHandoff(access,refresh,fromAppLink,linkId){
@@ -1321,7 +1399,7 @@ function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.tex
 
 /* ================= SHARE ================= */
 async function shareApp(){
- const data={title:"فورما DZ",text:"جرّب فورما DZ — مدربك الشخصي الجزائري: خطة تمارين على مقاسك، وصفات جزائرية 100%، وحساب سعرات سهل ومفهوم.",url:APP_URL};
+ const data={title:"FORMA DZ",text:"جرّب FORMA DZ — مدربك الشخصي الجزائري: خطة تمارين على مقاسك، وصفات جزائرية 100%، وحساب سعرات سهل ومفهوم.",url:APP_URL};
  if(navigator.share){try{await navigator.share(data);}catch(e){}}
  else{try{await navigator.clipboard.writeText(APP_URL);const o=$("#shareOk");if(o){o.style.display="block";setTimeout(()=>o.style.display="none",3000);}}catch(e){prompt("انسخ رابط التطبيق:",APP_URL);}}}
 $("#shareBtn").addEventListener("click",shareApp);
@@ -1343,7 +1421,7 @@ function askInstall(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  $("#installHow").textContent=ios?
   "على آيفون: اضغط زر المشاركة في متصفح سفاري، ثم اختر «إضافة إلى الشاشة الرئيسية»، وسيظهر التطبيق كأي تطبيق عادي.":
-  "افتح قائمة المتصفح (⋮) في الأعلى واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم أكّد التثبيت. بعدها يفتح فورما DZ بضغطة واحدة من شاشتك.";
+  "افتح قائمة المتصفح (⋮) في الأعلى واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم أكّد التثبيت. بعدها يفتح FORMA DZ بضغطة واحدة من شاشتك.";
  $("#installModal").classList.add("on");}
 $("#installBtn").addEventListener("click",askInstall);
 $("#installBtn2").addEventListener("click",askInstall);

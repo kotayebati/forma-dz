@@ -12,7 +12,18 @@
 <meta name="apple-mobile-web-app-title" content="Forma DZ">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="apple-startup-828x1792.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="apple-startup-750x1334.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -235,6 +246,21 @@ header{background:rgba(7,20,16,.82);backdrop-filter:blur(18px) saturate(1.35);
 .chip{background:rgba(28,36,29,.9)}
 @media print{body::before,body::after{display:none!important}body{background:#fff}}
 /* ===== نهاية خلفية الشعار المضيئة والتلميع السينمائي ===== */
+
+/* ===== iOS / iPhone (Safari home-screen app) ===== */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+header{padding-top:env(safe-area-inset-top)}
+.hwrap,main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+input,select,textarea{font-size:16px!important}
+#iosInstall{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;background:#0a1f18;border:1px solid #22C55E88;border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none;max-width:536px;margin:0 auto}
+#iosInstall.on{display:block}
+#iosInstall h3{font-size:17px;font-weight:900;margin-bottom:6px}
+#iosInstall p{font-size:13.5px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+#iosInstall ol{margin-inline-start:20px;font-size:14.5px;line-height:2;font-weight:700}
+#iosInstall .share-ic{display:inline-flex;vertical-align:-4px;width:20px;height:20px;color:#4ADE80}
+#iosInstallClose{position:absolute;top:8px;inset-inline-end:10px;background:none;border:none;color:var(--muted);font-size:22px;line-height:1;padding:6px}
+#iosInstallOk{margin-top:12px}
 </style>
 </head>
 <body>
@@ -559,6 +585,19 @@ header{background:rgba(7,20,16,.82);backdrop-filter:blur(18px) saturate(1.35);
 </main>
 
 <!-- ============ INSTALL SHEET ============ -->
+
+<div id="iosInstall" role="dialog" aria-label="تثبيت التطبيق على آيفون">
+  <button id="iosInstallClose" aria-label="إغلاق">×</button>
+  <h3>ثبّت FORMA DZ على آيفونك 📱</h3>
+  <p>ليفتح كتطبيق كامل من شاشتك الرئيسية، بنفس حسابك وتجربتك المجانية:</p>
+  <ol>
+    <li>افتح هذا الرابط في متصفح Safari</li>
+    <li>اضغط زر المشاركة <svg class="share-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg> في الأسفل</li>
+    <li>اختر «إضافة إلى الشاشة الرئيسية»</li>
+    <li>اضغط «إضافة» في الأعلى</li>
+  </ol>
+  <button class="btn" id="iosInstallOk">فهمت، سأثبّته الآن</button>
+</div>
 <div class="modal" id="installModal">
   <div class="sheet">
     <h3>📥 ثبّت FORMA DZ</h3>
@@ -1427,6 +1466,23 @@ $("#installBtn").addEventListener("click",askInstall);
 $("#installBtn2").addEventListener("click",askInstall);
 $("#installNow").addEventListener("click",()=>{$("#installModal").classList.remove("on");askInstall();});
 $("#installLater").addEventListener("click",()=>$("#installModal").classList.remove("on"));
+
+
+/* ===== iOS install guide: iPhone/iPad Safari only, not installed, dismissible ===== */
+function maybeShowIosInstall(){
+ try{
+  const ua=navigator.userAgent||"";
+  const isIos=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isSafari=/safari/i.test(ua)&&!/crios|fxios|edgios|opios/i.test(ua);
+  if(!isIos||!isSafari||isStandalone())return;
+  if(localStorage.getItem("forma_ios_install_dismissed")==="1")return;
+  setTimeout(()=>{const el=$("#iosInstall");if(el&&!isStandalone())el.classList.add("on");},1500);
+ }catch(e){}
+}
+function dismissIosInstall(){try{localStorage.setItem("forma_ios_install_dismissed","1");}catch(e){}const el=$("#iosInstall");if(el)el.classList.remove("on");}
+$("#iosInstallClose").addEventListener("click",dismissIosInstall);
+$("#iosInstallOk").addEventListener("click",dismissIosInstall);
+maybeShowIosInstall();
 
 /* ================= INIT ================= */
 if("serviceWorker" in navigator&&navigator.userAgent.indexOf("FormaDZApp")===-1){navigator.serviceWorker.register("sw.js").catch(()=>{});}
